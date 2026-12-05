@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>麻雀 練習帳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしい先生。短い言葉、すぐ手を動かせる
+   IDEA: 雀卓の上で牌を切る練習帳
+   PICTURE: 緑の卓に並ぶ14枚の手牌。タップして切る
+   COLOUR and TYPE: 卓の深緑＋牌の象牙色＋朱の正解印／Zen Kaku Gothic New
+   LAYOUT: 上に卓（問題）、下に解説。タブで練習・役・守備・用語・基本 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f3,#0b1712);--card:light-dark(#fff,#13241c);--ink:light-dark(#14221b,#e7efe9);--mute:light-dark(#566b60,#9fb5a8);
+--felt:light-dark(#0f5a3c,#0c3f2b);--felt2:light-dark(#0b4a31,#08301f);--tile:#fbf8ef;--tileedge:#d9d1bb;--back:#e0a52b;
+--acc:#d6452b;--ok:#1d8a4c;--line:light-dark(#dfe6e1,#22392e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--felt);color:#fff;padding:22px max(5vw,16px) 0}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 4px;font-weight:900;text-wrap:balance}
+header p{margin:0 0 14px;opacity:.85;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;font-weight:700;font-size:15px;text-decoration:none;border-radius:10px 10px 0 0;padding:10px 16px;min-height:44px;display:flex;align-items:center;background:var(--felt2);color:#cfe3d7}
+nav a[aria-selected=true]{background:var(--bg);color:var(--ink)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--back);outline-offset:2px}
+main{max-width:860px;margin:0 auto;padding:20px max(4vw,14px) 48px}
+section{display:none}section.on{display:block}
+h2{font-size:22px;line-height:1.2;margin:0 0 6px}
+h3{font-size:17px;margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.table{background:radial-gradient(120% 90% at 50% 20%,var(--felt),var(--felt2));border-radius:16px;padding:18px 12px 20px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.06),0 6px 20px rgba(0,0,0,.18)}
+.tlabel{color:#d5e8dc;font-size:13px;margin:0 4px 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hand{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+.t{--w:clamp(30px,calc((100vw - 90px)/14),46px);width:var(--w);height:calc(var(--w)*1.36);border:0;padding:0;border-radius:5px;background:var(--tile);
+box-shadow:0 -3px 0 var(--tileedge) inset,0 3px 0 var(--back),0 5px 6px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;
+font:900 calc(var(--w)*.5)/1 "Zen Kaku Gothic New",sans-serif;color:#222;position:relative;transition:transform .15s}
+.t small{font-size:calc(var(--w)*.3);font-weight:700;line-height:1.1}
+button.t{cursor:pointer}button.t:hover:not(:disabled){transform:translateY(-6px)}
+.t.m{color:#b3261e}.t.p{color:#1f4fa3}.t.s{color:#1d7a3a}.t.z{color:#1b1b1b}.t.hr{color:#c62828}.t.hg{color:#1d7a3a}
+.t.hw::after{content:"";position:absolute;inset:22% 20%;border:2px solid #5a83c6;border-radius:3px}
+.t.right{box-shadow:0 0 0 3px var(--ok),0 3px 0 var(--back);transform:translateY(-8px)}
+.t.wrong{box-shadow:0 0 0 3px var(--acc),0 3px 0 var(--back);opacity:.85}
+.t.sm{--w:30px}
+.fb{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:none}
+.fb.show{display:block}
+.fb b.ok{color:var(--ok)}.fb b.ng{color:var(--acc)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border-radius:12px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.score{margin-left:auto;font-weight:700;color:var(--mute);font-size:14px}
+.river{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-bottom:12px}
+.cands{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cands .t{--w:46px}
+.list{display:grid;gap:12px}
+.yk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.yk .hd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.yk .rd{color:var(--mute);font-size:13px}
+.han{margin-left:auto;font-weight:900;color:var(--acc);white-space:nowrap}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:light-dark(#e6f2ea,#1b3528);color:var(--ok);white-space:nowrap}
+.tag.no{background:light-dark(#fbe9e5,#3a1f1a);color:var(--acc)}
+.tag.down{background:light-dark(#eef0f7,#1f2538);color:light-dark(#3b4b8a,#a9b6ef)}
+.tag.star{background:light-dark(#fff3d6,#3a2f12);color:light-dark(#8a5a00,#f2c35b)}
+.yk .hand{justify-content:flex-start;margin:10px 0 6px;gap:2px}
+.yk .t{--w:clamp(18px,calc((100vw - 80px)/18),32px);box-shadow:0 -2px 0 var(--tileedge) inset,0 2px 0 var(--back)}
+.yk p{margin:4px 0 0;font-size:15px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tools input{flex:1 1 200px;font:inherit;font-size:16px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--felt);color:#fff;border-color:var(--felt)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.box p{margin:6px 0 0}
+ol.order{margin:8px 0 0;padding-left:1.4em}ol.order li{margin:6px 0}
+dl.words{margin:0;display:grid;gap:0}
+dl.words div{padding:12px 0;border-top:1px solid var(--line)}dl.words div:first-child{border-top:0}
+dl.words dt{font-weight:900}dl.words dt span{font-weight:400;color:var(--mute);font-size:13px;margin-left:8px}
+dl.words dd{margin:2px 0 0;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chk label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.chk label:first-of-type{border-top:0}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--ok);flex:none}
+.note{font-size:13px;color:var(--mute)}
+.empty{color:var(--mute);text-align:center;padding:24px}
+@media(max-width:520px){.hand.q{display:grid;grid-template-columns:repeat(7,auto);justify-content:center;row-gap:12px}.hand.q .t{--w:44px}}
+@media(prefers-reduced-motion:reduce){.t{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>麻雀 練習帳</h1>
+  <p>牌をタップして切る。役名・用語はここで調べる。</p>
+  <nav role="tablist">
+    <a role="tab" href="#nani" data-tab="nani" aria-selected="true">何切る</a>
+    <a role="tab" href="#yaku" data-tab="yaku" aria-selected="false">役一覧</a>
+    <a role="tab" href="#def" data-tab="def" aria-selected="false">ベタオリ</a>
+    <a role="tab" href="#words" data-tab="words" aria-selected="false">用語集</a>
+    <a role="tab" href="#base" data-tab="base" aria-selected="false">基本・点数</a>
+  </nav>
+</header>
+<main>
+  <section id="nani" class="on">
+    <h2>何を切る？</h2>
+    <p class="sub">14枚から1枚捨てます。一番いらない牌をタップ。</p>
+    <div class="table">
+      <div class="tlabel"><span id="nq"></span><span id="nhint"></span></div>
+      <div class="hand q" id="nhand"></div>
+    </div>
+    <div class="fb" id="nfb"></div>
+    <div class="row"><button class="btn" id="nnext">次の問題</button><button class="btn ghost" id="nreset">最初から</button><span class="score" id="nscore"></span></div>
+  </section>
+
+  <section id="yaku">
+    <h2>役一覧</h2>
+    <p class="sub">アシストに出る役名をそのまま検索できます。★は最初に覚えたい役。</p>
+    <div class="tools"><input id="ys" type="search" placeholder="例：チャンタ、嶺上、サンアンコー" aria-label="役を検索"></div>
+    <div class="filters" id="yf"></div>
+    <div class="list" id="ylist"></div>
+  </section>
+
+  <section id="def">
+    <h2>ベタオリ練習</h2>
+    <p class="sub">相手が立直。振り込まない牌を選びます。</p>
+    <div class="table">
+      <div class="tlabel"><span id="dq"></span><span>立直した人の捨て牌</span></div>
+      <div class="river" id="driver"></div>
+      <div class="tlabel"><span>あなたの手にある候補</span><span id="dhint"></span></div>
+      <div class="cands" id="dcands"></div>
+    </div>
+    <div class="fb" id="dfb"></div>
+    <div class="row"><button class="btn" id="dnext">次の問題</button><span class="score" id="dscore"></span></div>
+    <div class="box" style="margin-top:18px">
+      <h3>安全な牌の順番</h3>
+      <ol class="order">
+        <li><b>現物</b>：立直した人が捨てた牌。絶対に当たらない</li>
+        <li><b>字牌</b>：場に2〜3枚見えているもの</li>
+        <li><b>スジ</b>：捨て牌の4なら1と7、5なら2と8、6なら3と9</li>
+        <li>端の牌（1・9）</li>
+        <li>3〜7の無スジ：一番危険</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="words">
+    <h2>用語集</h2>
+    <p class="sub">分からない言葉を検索。</p>
+    <div class="tools"><input id="ws" type="search" placeholder="例：シャンテン、フリテン" aria-label="用語を検索"></div>
+    <div class="box"><dl class="words" id="wlist"></dl></div>
+  </section>
+
+  <section id="base">
+    <h2>牌効率の基本</h2>
+    <div class="box">
+      <h3>捨てる順番</h3>
+      <ol class="order">
+        <li><b>孤立した字牌</b>（役にならない風牌から。役牌は少し残す）</li>
+        <li><b>孤立した1・9</b></li>
+        <li><b>孤立した2・8</b></li>
+        <li><b>3〜7</b>は最後まで残す</li>
+      </ol>
+    </div>
+    <div class="box">
+      <h3>形の強さ</h3>
+      <div class="hand" style="justify-content:flex-start;gap:14px;margin:10px 0" id="shapes"></div>
+      <p>両面（2種8枚で埋まる）＞ 嵌張・辺張（1種4枚）。<br>手は「メンツ候補4つ＋雀頭1つ」＝<b>5ブロック</b>で考え、6つ以上あれば弱いものから崩します。</p>
+    </div>
+    <div class="box">
+      <h3>点数の目安</h3>
+      <table>
+        <thead><tr><th>翻（符）</th><th>名前</th><th class="n">子</th><th class="n">親</th></tr></thead>
+        <tbody id="pts"></tbody>
+      </table>
+      <p class="note">ツモ和了りは全員から分けて払ってもらいます（合計はほぼ同じ）。翻は役とドラの合計。</p>
+    </div>
+    <div class="box">
+      <h3>ドラの見方</h3>
+      <p>表示された牌の<b>次の牌</b>がドラ。5萬が表示されたら6萬、9萬なら1萬に戻ります。字牌は 東→南→西→北→東、白→發→中→白 の順。</p>
+      <p>ドラ・裏ドラ・赤ドラ・抜きドラは<b>役ではありません</b>。ドラだけでは和了れないので、必ず役を1つ作ります。</p>
+    </div>
+    <div class="box">
+      <h3>三人麻雀（三麻）の違い</h3>
+      <p>・萬子の2〜8を使わない（1萬と9萬だけ）<br>・北を手元に出す「<b>北抜き</b>」で1枚ごとに抜きドラ1翻。抜いたら嶺上牌から補充するので、その牌で和了ると<b>嶺上開花</b>が付く<br>・チーはできない<br>・点数が高くなりやすく、手作りは染め手（ホンイツ）やドラ重視に</p>
+    </div>
+    <div class="box chk">
+      <h3>毎日の練習メニュー</h3>
+      <p class="note">チェックはこの端末だけに保存されます。</p>
+      <div id="chk"></div>
+      <div class="row"><button class="btn ghost" id="chkreset">チェックを全部外す</button></div>
+    </div>
+  </section>
+</main>
+<script>
+{
+const HON=['','東','南','西','北','白','發','中'],SUIT={m:'萬',p:'筒',s:'索'};
+const parse=s=>{const o=[];for(const [,d,k] of s.matchAll(/(\d+)([mpsz])/g))for(const c of d)o.push(c+k);return o};
+const tile=(id,tag='span',extra='')=>{const n=id[0],k=id[1];let cls='t '+k,inner;
+  if(k==='z'){inner=n==='5'?'':HON[n];if(n==='5')cls+=' hw';if(n==='6')cls+=' hg';if(n==='7')cls+=' hr'}
+  else inner=`${n}<small>${SUIT[k]}</small>`;
+  return `<${tag} class="${cls} ${extra}" data-id="${id}" aria-label="${name(id)}"${tag==='button'?' type="button"':''}>${inner}</${tag}>`};
+const name=id=>id[1]==='z'?HON[id[0]]:id[0]+SUIT[id[1]];
+const tiles=(s,extra='')=>parse(s).map(id=>tile(id,'span',extra)).join('');
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- 何切る ---------- */
+const NANI=[
+ {h:'12399m23456p278s4z',a:['4z'],hint:'東場・南家',ex:'<b>北</b>は自分の風でも場の風でもないので役にならず、どこにもつながりません。孤立した字牌は最初に切ります。2索は1〜4索を引けばターツになるので、まだ価値があります。'},
+ {h:'234556m156p23467s',a:['1p'],ex:'<b>1筒</b>は端の孤立牌。6萬は556萬の形で4萬〜7萬など色々な牌とくっつくので残します。'},
+ {h:'12345699m4578p12s',a:['1s','2s'],ex:'ブロックが「123萬・456萬・99萬・45筒・78筒・12索」の6つ。5つで足りるので、一番弱い<b>12索（辺張）</b>を崩します。待ちが3索の1種しかないからです。1索から切るのがおすすめ（2索は後で23索になる可能性あり）。'},
+ {h:'123678m45669p267s',a:['9p'],ex:'孤立牌は<b>9筒</b>と2索。2索は1〜4索の4種とくっつきますが、9筒は7・8・9筒の3種だけ。端に近い牌ほど使いにくいので9筒から切ります。'},
+ {h:'23478m23567p13s11z',a:['1s'],ex:'ブロックが6つ。両面の78萬・23筒は強いので残し、<b>13索（嵌張）</b>を崩します。1索から切れば、残った3索が2索・4索を引いて両面に変わることも。'},
+ {h:'345679m3456p3488s',a:['9m'],ex:'9萬を切ると手牌が全部2〜8になり、<b>タンヤオ</b>が確定しやすくなります。3筒は3456筒の形で、2筒・7筒を引いても使えるので残します。迷ったら役が付く方を選びましょう。'},
+ {h:'23456m456p3378s37z',a:['3z'],hint:'東場・南家',ex:'孤立した字牌が2枚。<b>西</b>は役にならない風牌（客風牌）ですが、<b>中</b>はもう1枚引けばポンして役牌の1翻が付きます。役にならない方から切りましょう。'},
+ {h:'2367m34588p45569s',a:['9s'],ex:'<b>9索</b>は孤立した端の牌。5索は4556索の形にくっついていて、3索〜7索のどれを引いても形が良くなります。'},
+ {h:'234578m567p34566s',a:['5m','2m'],ex:'5萬か2萬を切ると、78萬の<b>両面待ち（6萬・9萬）</b>でテンパイします。8萬を切ると57萬の嵌張で6萬待ちの1種だけ。テンパイの形は待ちが広い方を選びます。'}
+];
+let ni=0,nscore=0,ndone=0,nans=false;
+const nRender=()=>{const q=NANI[ni];nans=false;
+  $('nq').textContent=`問題 ${ni+1} / ${NANI.length}`;$('nhint').textContent=q.hint||'';
+  $('nhand').innerHTML=parse(q.h).map(id=>tile(id,'button')).join('');
+  $('nfb').className='fb';$('nfb').innerHTML='';$('nscore').textContent=`正解 ${nscore} / ${ndone}`;
+  $('nnext').textContent=ni===NANI.length-1?'結果を見る':'次の問題'};
+$('nhand').addEventListener('click',e=>{const b=e.target.closest('button.t');if(!b||nans)return;nans=true;ndone++;
+  const q=NANI[ni],ok=q.a.includes(b.dataset.id);if(ok)nscore++;
+  b.classList.add(ok?'right':'wrong');
+  if(!ok)for(const x of $('nhand').querySelectorAll('.t'))if(x.dataset.id===q.a[0]){x.classList.add('right');break}
+  $('nfb').innerHTML=(ok?'<b class="ok">正解！</b> ':`<b class="ng">惜しい。正解は${q.a.map(name).join('か')}。</b> `)+q.ex;
+  $('nfb').className='fb show';$('nscore').textContent=`正解 ${nscore} / ${ndone}`});
+$('nnext').addEventListener('click',()=>{if(ni<NANI.length-1){ni++;nRender()}else{
+  $('nfb').innerHTML=`<b class="ok">全${NANI.length}問 終了：${nscore}問正解</b><br>${nscore===NANI.length?'完璧です。実戦でも同じ順番で切ってみましょう。':'間違えた問題は「最初から」でもう一度。答えを覚えるより「なぜ」を言えるようになるのが目標です。'}`;$('nfb').className='fb show'}});
+$('nreset').addEventListener('click',()=>{ni=0;nscore=0;ndone=0;nRender()});
+nRender();
+
+/* ---------- 役 ---------- */
+/* k: 0=門前のみ 1=鳴いてもOK 2=鳴くと1翻下がる */
+const YAKU=[
+ {n:'立直',r:'リーチ',f:'1翻',k:0,g:'基本',star:1,h:'123m456p55p789s23s',d:'鳴かずにテンパイ（あと1枚で完成）したら宣言。例は1索・4索待ち。役がない手でもこれで和了れます。1000点を払います。'},
+ {n:'断么九',r:'タンヤオ',f:'1翻',k:1,g:'基本',star:1,h:'234m22567p345678s',d:'2〜8の数牌だけで作る。1・9・字牌を見たら切っていけばOK。'},
+ {n:'平和',r:'ピンフ',f:'1翻',k:0,g:'基本',star:1,h:'123456m55789p345s',d:'順子4つ＋役牌でない雀頭、最後は両面待ち。刻子を作らないのがコツ。'},
+ {n:'役牌',r:'ヤクハイ（白・發・中・自風・場風）',f:'1翻',k:1,g:'基本',star:1,h:'234m678p34599s555z',d:'白・發・中、自分の風、場の風を3枚。鳴いても付くので一番手軽な役。自風と場風が同じ牌（ダブ東など）なら2翻。'},
+ {n:'門前清自摸和',r:'メンゼンツモ／ツモ',f:'1翻',k:0,g:'状況',d:'鳴いていない手を、自分で引いた牌で和了る。立直してツモればこれも付きます。'},
+ {n:'一発',r:'イッパツ',f:'1翻',k:0,g:'状況',d:'立直してから1巡以内（次の自分のツモまで）に和了る。途中で誰かが鳴くと消えます。'},
+ {n:'嶺上開花',r:'リンシャンカイホー',f:'1翻',k:1,g:'状況',d:'槓をした後、または三麻で北を抜いた後に補充する牌（嶺上牌）で和了る。'},
+ {n:'槍槓',r:'チャンカン',f:'1翻',k:1,g:'状況',d:'他の人がポンした牌に4枚目を足して槓（加槓）した時、その牌で和了る。'},
+ {n:'海底摸月',r:'ハイテイ',f:'1翻',k:1,g:'状況',d:'山の最後の1枚をツモって和了る。'},
+ {n:'河底撈魚',r:'ホウテイ',f:'1翻',k:1,g:'状況',d:'最後の1枚の捨て牌でロン和了りする。'},
+ {n:'ダブル立直',r:'ダブリー',f:'2翻',k:0,g:'状況',d:'最初の1巡目で立直する（それまで誰も鳴いていないこと）。'},
+ {n:'一盃口',r:'イーペーコー',f:'1翻',k:0,g:'並び',h:'223344m567p34588s',d:'同じ色・同じ数字の順子を2つ。223344のような形が見えたら狙い目。'},
+ {n:'三色同順',r:'サンショク',f:'2翻',k:2,g:'並び',h:'345789m345p11345s',d:'萬子・筒子・索子で同じ数字の順子。鳴くと1翻。'},
+ {n:'一気通貫',r:'イッツー',f:'2翻',k:2,g:'並び',h:'345m123456789p22s',d:'1色で123・456・789。同じ色が多く集まった時に意識。鳴くと1翻。'},
+ {n:'二盃口',r:'リャンペーコー',f:'3翻',k:0,g:'並び',h:'223344m556677p99s',d:'一盃口が2つ。七対子の形にも見えますが、こちらの方が高く数えます。'},
+ {n:'七対子',r:'チートイツ',f:'2翻',k:0,g:'刻子・対子',h:'1144m77p225599s77z',d:'2枚組を7つ。対子が5つ以上ある手の候補。同じ牌4枚は2組と数えません。'},
+ {n:'対々和',r:'トイトイ',f:'2翻',k:1,g:'刻子・対子',h:'222m55599p888s111z',d:'刻子（同じ牌3枚）を4つ。対子が多い手でポンを重ねて作ります。'},
+ {n:'三暗刻',r:'サンアンコー',f:'2翻',k:1,g:'刻子・対子',h:'22299m234555p888s',d:'自分で引いてそろえた刻子（暗刻）を3つ。他のメンツは鳴いていてもOK。'},
+ {n:'三色同刻',r:'サンショクドーコー',f:'2翻',k:1,g:'刻子・対子',h:'234777m55777p777s',d:'萬子・筒子・索子で同じ数字の刻子。'},
+ {n:'三槓子',r:'サンカンツ',f:'2翻',k:1,g:'刻子・対子',h:'222299m2345555p8888s',d:'槓を3回する。とても珍しい役。'},
+ {n:'小三元',r:'ショウサンゲン',f:'2翻',k:1,g:'刻子・対子',h:'234m789p55566677z',d:'白・發・中のうち2種を刻子、1種を雀頭に。役牌2つも付くので実質4翻。'},
+ {n:'混全帯么九',r:'チャンタ',f:'2翻',k:2,g:'么九・色',h:'123m789p78999s555z',d:'全部のメンツと雀頭に1・9・字牌が入る。123や789の順子を使う。鳴くと1翻。'},
+ {n:'純全帯么九',r:'ジュンチャン',f:'3翻',k:2,g:'么九・色',h:'123789m123p11789s',d:'チャンタから字牌を抜いたもの。全部に1か9が入る。鳴くと2翻。'},
+ {n:'混老頭',r:'ホンロートー',f:'2翻',k:1,g:'么九・色',h:'111m999p11999s111z',d:'1・9・字牌だけで作る。トイトイか七対子と必ず一緒に付きます。'},
+ {n:'混一色',r:'ホンイツ',f:'3翻',k:2,g:'么九・色',h:'234567888m11155z',d:'1色の数牌＋字牌だけ。他の2色を全部切ります。鳴くと2翻。'},
+ {n:'清一色',r:'チンイツ',f:'6翻',k:2,g:'么九・色',h:'12334556778999s',d:'1色の数牌だけ。とても高いが、待ちが複雑になりやすい。鳴くと5翻。'},
+ {n:'国士無双',r:'コクシムソウ',f:'役満',k:0,g:'役満',h:'19m19p19s12345677z',d:'1・9・字牌の13種類を1枚ずつ＋どれか1枚を2枚目に。配牌で1・9・字牌が9種以上あったら狙えます。'},
+ {n:'四暗刻',r:'スーアンコー',f:'役満',k:0,g:'役満',h:'222m55599p888s111z',d:'自分で引いてきた刻子（暗刻）を4つ。トイトイと同じ形ですが、ポンしたら成立しません。'},
+ {n:'大三元',r:'ダイサンゲン',f:'役満',k:1,g:'役満',h:'234m55p555666777z',d:'白・發・中を全部刻子に。'},
+ {n:'小四喜',r:'ショウスーシー',f:'役満',k:1,g:'役満',h:'234m11122233344z',d:'東南西北のうち3種を刻子、残り1種を雀頭に。'},
+ {n:'大四喜',r:'ダイスーシー',f:'役満',k:1,g:'役満',h:'55p111222333444z',d:'東南西北の4種すべてを刻子に。ルールによってはダブル役満。'},
+ {n:'字一色',r:'ツーイーソー',f:'役満',k:1,g:'役満',h:'11122233355577z',d:'字牌だけで作る。七対子の形でも成立します。'},
+ {n:'緑一色',r:'リューイーソー',f:'役満',k:1,g:'役満',h:'22334466888s666z',d:'2・3・4・6・8索と發だけで作る（どれも緑色の牌）。'},
+ {n:'清老頭',r:'チンロウトウ',f:'役満',k:1,g:'役満',h:'111999m11199p999s',d:'1と9の数牌だけで作る。字牌は使えません。'},
+ {n:'九蓮宝燈',r:'チューレンポートー',f:'役満',k:0,g:'役満',h:'11123455678999m',d:'1色で1112345678999＋同じ色の1枚。最も珍しい役満のひとつ。'},
+ {n:'四槓子',r:'スーカンツ',f:'役満',k:1,g:'役満',h:'1111m2222p3333s4444z55p',d:'槓を4回する。実戦ではほとんど出ません。'},
+ {n:'天和・地和',r:'テンホー・チーホー',f:'役満',k:0,g:'役満',d:'天和は親が配牌の時点で和了っている手。地和は子が最初の1枚を引いて和了る手（それまで誰も鳴いていないこと）。'},
+ {n:'ドラ・赤ドラ・裏ドラ・抜きドラ',r:'ドラ（役ではない）',f:'1枚1翻',k:1,g:'ドラ',d:'持っているだけで1枚1翻増える。裏ドラは立直して和了った時だけ見られる。抜きドラは三麻で抜いた北。ドラだけでは和了れません。'}
+];
+const KT=['<span class="tag no">鳴くと消える</span>','<span class="tag">鳴いてもOK</span>','<span class="tag down">鳴くと1翻下がる</span>'];
+const G=['すべて','基本','状況','並び','刻子・対子','么九・色','役満','ドラ'];let yg=store.get('mjyg','すべて');if(!G.includes(yg))yg='すべて';
+const kata=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).toLowerCase();
+const yRender=()=>{const q=kata($('ys').value.trim());
+  $('yf').innerHTML=G.map(g=>`<button type="button" aria-pressed="${g===yg}" data-g="${g}">${g}</button>`).join('');
+  const rows=YAKU.filter(y=>(yg==='すべて'||y.g===yg)&&(!q||kata(y.n+y.r).includes(q)));
+  $('ylist').innerHTML=rows.length?rows.map(y=>`<div class="yk"><div class="hd"><h3>${y.n}</h3><span class="rd">${y.r}</span><span class="han">${y.f}</span></div><div class="hd" style="margin-top:6px">${y.star?'<span class="tag star">★まず覚える</span>':''}${KT[y.k]}</div>${y.h?`<div class="hand">${tiles(y.h)}</div>`:''}<p>${y.d}</p></div>`).join('')+(yg==='役満'?'<p class="note">役満は子32000点・親48000点。</p>':''):'<p class="empty">見つかりません。読み方（カタカナ・ひらがな）でも探せます。</p>'};
+$('yf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;yg=b.dataset.g;store.set('mjyg',yg);yRender()});
+$('ys').addEventListener('input',yRender);
+yRender();
+
+/* ---------- ベタオリ ---------- */
+const DEF=[
+ {r:'1m9p1z5s3p5z',c:['5s','4m','7p','7z'],a:'5s',ex:'<b>5索</b>は立直した人が自分で捨てた牌（<b>現物</b>）。その人には絶対に振り込みません。迷ったらまず現物を探します。'},
+ {r:'4z2m8s6p',c:['3m','2m','5m','6z'],a:'2m',ex:'<b>2萬</b>が現物です。字牌の發も比較的安全ですが、現物があるなら現物が最優先です。'},
+ {r:'9m1s4p3z',c:['5m','6s','2z','3p'],a:'2z',hint:'南は場に3枚見え',ex:'手に現物がない時の次善策。<b>南</b>は場にすでに3枚見えていて残り1枚だけなので、ほぼ当たりません。5萬・6索・3筒のような真ん中の数牌が一番危険です。'},
+ {r:'7z5m2p1z9s',c:['8p','7z','4s','5p'],a:'7z',ex:'<b>中</b>が現物。数牌の8筒・4索・5筒は通っていないので危険です。'},
+ {r:'4m9s1p2z6z',c:['7m','5p','3s','6p'],a:'7m',ex:'現物がない時は<b>スジ</b>。4萬が捨てられているので、47萬の両面待ちはフリテンで当たれません。だから<b>7萬</b>は両面待ちには当たらない。ただし嵌張・単騎・シャンポン待ちには当たることがあります。'},
+ {r:'6s3m8p1z',c:['9s','4p','5m','2s'],a:'9s',ex:'6索のスジは3索と<b>9索</b>。9索は36索・69索の両面待ちには当たらず、端の牌なので待ちの形も少ないです。5萬・4筒・2索は無スジで危険。'}
+];
+let di=0,ds=0,dd=0,dans=false;
+const dRender=()=>{const q=DEF[di];dans=false;$('dq').textContent=`問題 ${di+1} / ${DEF.length}`;$('dhint').textContent=q.hint||'';
+  $('driver').innerHTML=tiles(q.r,'sm');
+  $('dcands').innerHTML=q.c.map(id=>tile(id,'button')).join('');
+  $('dfb').className='fb';$('dscore').textContent=`正解 ${ds} / ${dd}`;
+  $('dnext').textContent=di===DEF.length-1?'最初から':'次の問題'};
+$('dcands').addEventListener('click',e=>{const b=e.target.closest('button.t');if(!b||dans)return;dans=true;dd++;
+  const q=DEF[di],ok=b.dataset.id===q.a;if(ok)ds++;b.classList.add(ok?'right':'wrong');
+  if(!ok)$('dcands').querySelector(`[data-id="${q.a}"]`).classList.add('right');
+  $('dfb').innerHTML=(ok?'<b class="ok">安全！</b> ':`<b class="ng">危ない。正解は${name(q.a)}。</b> `)+q.ex;$('dfb').className='fb show';$('dscore').textContent=`正解 ${ds} / ${dd}`});
+$('dnext').addEventListener('click',()=>{if(di<DEF.length-1)di++;else{di=0;ds=0;dd=0}dRender()});
+dRender();
+
+/* ---------- 用語集 ---------- */
+const WORDS=[
+ ['数牌','シューパイ','萬子・筒子・索子の1〜9の牌。'],['字牌','ジハイ','東・南・西・北・白・發・中。順子には使えない。'],
+ ['么九牌','ヤオチューハイ','1・9・字牌のこと。タンヤオでは使えない。'],['中張牌','チュンチャンパイ','2〜8の数牌。'],
+ ['面子','メンツ','3枚1組。順子か刻子（槓子）。4つ＋雀頭で和了り。'],['順子','シュンツ','同じ色の連続した3枚。123萬など。字牌では作れない。'],
+ ['刻子','コーツ','同じ牌3枚。自分でそろえたら暗刻、ポンしたら明刻。'],['槓子','カンツ','同じ牌4枚。槓すると嶺上牌を1枚補充する。'],
+ ['雀頭','ジャントウ','同じ牌2枚の組。和了りに1つ必要。頭とも言う。'],['対子','トイツ','同じ牌2枚。雀頭や刻子の候補。'],
+ ['搭子','ターツ','あと1枚でメンツになる2枚。両面・嵌張・辺張がある。'],['両面','リャンメン','34萬のような形。2萬と5萬の2種で埋まる強い形。'],
+ ['嵌張','カンチャン','35萬のような間が空いた形。4萬の1種だけ。'],['辺張','ペンチャン','12萬・89萬の形。3萬（7萬）の1種だけ。'],
+ ['単騎','タンキ','雀頭の1枚を待つ形。'],['シャンポン','シャボ','対子2つのどちらかが刻子になるのを待つ形。'],
+ ['孤立牌','コリツハイ','どの牌ともくっついていない1枚。浮き牌とも言う。'],
+ ['テンパイ','聴牌','あと1枚で和了れる状態。'],['シャンテン','向聴','テンパイまであと何枚必要か。1シャンテン＝あと1枚でテンパイ。'],
+ ['ノーテン','不聴','流局した時にテンパイしていないこと。テンパイの人に点数を払う。'],
+ ['和了','アガリ','手を完成させること。'],['ツモ','自摸','自分で引いた牌で和了ること。全員から点をもらう。'],['ロン','栄','他の人が捨てた牌で和了ること。捨てた人だけが払う。'],
+ ['振り込み','放銃','自分の捨て牌でロンされること。'],
+ ['鳴き','ナキ','他の人の捨て牌をもらってメンツを作ること。チー・ポン・カン。鳴くと門前ではなくなる。'],
+ ['チー','吃','左の人（上家）の捨て牌で順子を作る。三麻ではできない。'],['ポン','碰','誰の捨て牌でも刻子を作れる。'],
+ ['カン','槓','同じ牌4枚をそろえて出す。暗槓・明槓・加槓がある。'],['門前','メンゼン','一度も鳴いていない状態。立直やピンフに必要。'],
+ ['フリテン','振聴','自分の待ち牌を自分で捨てていると、ロン和了りできないルール。ツモなら和了れる。'],
+ ['現物','ゲンブツ','立直した人が自分で捨てた牌。その人には絶対に当たらない。'],['スジ','筋','4を捨てていれば1と7は両面待ちに当たらない、という読み。1-4-7、2-5-8、3-6-9。'],
+ ['ベタオリ','','和了りを諦めて安全な牌だけを切ること。'],['押し引き','','攻めるか守るかの判断。'],
+ ['河','ホー','各自の捨て牌が並ぶ場所。'],['山','ヤマ','まだ引いていない牌。'],['王牌','ワンパイ','山の最後の14枚。ドラ表示牌と嶺上牌がある。ここは引かない。'],
+ ['嶺上牌','リンシャンパイ','槓や北抜きの後に補充する、王牌の端の牌。'],['配牌','ハイパイ','最初に配られる13枚。'],
+ ['親','オヤ','東家。点数が1.5倍。和了るかテンパイで流局すると親を続けられる（連荘）。'],['子','コ','親以外の人。'],
+ ['自風','ジカゼ','自分の席の風（東家なら東）。'],['場風','バカゼ','その半荘の風（東場なら東）。'],['客風牌','オタカゼ','自風でも場風でもない風牌。役にならない。'],
+ ['流局','リュウキョク','誰も和了らずに山がなくなること。'],['翻','ハン','役の強さの単位。多いほど高い。'],['符','フ','手の形や待ちで決まる細かい点数。30符・40符が多い。'],
+ ['満貫','マンガン','5翻（または4翻40符以上）。子8000点。'],['跳満','ハネマン','6〜7翻。子12000点。'],['倍満','バイマン','8〜10翻。子16000点。'],
+ ['三倍満','サンバイマン','11〜12翻。子24000点。'],['役満','ヤクマン','最高の役。子32000点。13翻以上の数え役満もある。'],
+ ['北抜き','ペーヌキ','三麻で北を手元に出し、抜きドラにすること。'],['半荘','ハンチャン','東場と南場を回る1試合。東場だけなら東風戦。']
+];
+const wRender=()=>{const q=kata($('ws').value.trim());
+  const rows=WORDS.filter(w=>!q||kata(w.join('')).includes(q));
+  $('wlist').innerHTML=rows.length?rows.map(([a,b,c])=>`<div><dt>${a}${b?`<span>${b}</span>`:''}</dt><dd>${c}</dd></div>`).join(''):'<p class="empty">見つかりません。</p>'};
+$('ws').addEventListener('input',wRender);
+wRender();
+
+/* ---------- 基本 ---------- */
+$('shapes').innerHTML=[['34m','両面'],['35m','嵌張'],['12m','辺張']].map(([h,l])=>`<span class="hand" style="gap:2px">${tiles(h,'sm')}<span class="note" style="align-self:center;margin-left:4px">${l}</span></span>`).join('');
+const PTS=[['1翻30符','','1,000','1,500'],['2翻30符','','2,000','2,900'],['3翻30符','','3,900','5,800'],['4翻30符','','7,700','11,600'],['5翻','満貫','8,000','12,000'],['6〜7翻','跳満','12,000','18,000'],['8〜10翻','倍満','16,000','24,000'],['11〜12翻','三倍満','24,000','36,000'],['13翻〜','役満','32,000','48,000']];
+$('pts').innerHTML=PTS.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>`).join('');
+const CH=['何切る問題を5〜10問解く','立直されたら現物を探して切る（ベタオリ）','役がない手では鳴かない','1日1局、振り込んだ局を牌譜で見直す','アシストの役名を「役一覧」で確認する'];
+let saved=store.get('mjchk',{});
+const cRender=()=>{$('chk').innerHTML=CH.map((c,i)=>`<label><input type="checkbox" data-i="${i}" ${saved[i]?'checked':''}><span>${c}</span></label>`).join('')};
+$('chk').addEventListener('change',e=>{saved[e.target.dataset.i]=e.target.checked;store.set('mjchk',saved)});
+$('chkreset').addEventListener('click',()=>{saved={};store.set('mjchk',saved);cRender()});
+cRender();
+
+/* ---------- タブ ---------- */
+const TABS=['nani','yaku','def','words','base'];
+const show=()=>{const h=location.hash.slice(1),t=TABS.includes(h)?h:'nani';
+  for(const a of document.querySelectorAll('nav a'))a.setAttribute('aria-selected',a.dataset.tab===t);
+  for(const s of document.querySelectorAll('main section'))s.classList.toggle('on',s.id===t)};
+window.addEventListener('hashchange',()=>{show();window.scrollTo(0,0)});
+show();
+}
+</script>
+</body>
+</html>
